@@ -1,0 +1,31 @@
+name: belissima_shopping
+description: Belíssima Shopping — site de apresentação em Flutter (web e Android).
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.2
+  url_launcher: ^6.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo.jpg
+    - assets/mulher-celular-cafe.jpg
+    - assets/cat-moda.webp
+    - assets/cat-beleza.jpg
+    - assets/cat-lanches.jpg
+    - assets/cat-calcados.jpg
+    - assets/cat-mercado.jpg
+    - assets/cat-casa.jpg
+    - assets/celulares/
