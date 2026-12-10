@@ -47,4 +47,9 @@ jobs:
           name: belissima-shopping-web
           path: build/web
       - name: APK Android
-        run
+        run: flutter build apk --release
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: belissima-shopping-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
