@@ -1,0 +1,50 @@
+name: Build Belíssima Shopping (web + APK)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Restaurar assets e gradle wrapper
+        run: |
+          python3 - <<'PY'
+          import base64, os, glob
+          for f in glob.glob('assets_b64/**/*.b64', recursive=True):
+              rel = os.path.relpath(f, 'assets_b64')[:-4]
+              if rel.startswith('celulares/') or '.' in os.path.basename(rel) and '/' not in rel:
+                  out = os.path.join('assets', rel)
+              else:
+                  out = rel
+              os.makedirs(os.path.dirname(out), exist_ok=True)
+              open(out, 'wb').write(base64.b64decode(open(f).read()))
+              print(out)
+          PY
+          flutter create --platforms=android --org br.com.belissimashopping --project-name belissima_shopping /tmp/scaffold
+          mkdir -p android/gradle/wrapper
+          cp /tmp/scaffold/android/gradle/wrapper/gradle-wrapper.jar android/gradle/wrapper/
+          cp /tmp/scaffold/android/gradlew android/gradlew
+          cp /tmp/scaffold/android/gradlew.bat android/gradlew.bat
+          chmod +x android/gradlew
+      - name: Dependências
+        run: flutter pub get
+      - name: Versão web
+        run: flutter build web --release
+      - name: Guardar site (pasta build/web)
+        uses: actions/upload-artifact@v4
+        with:
+          name: belissima-shopping-web
+          path: build/web
+      - name: APK Android
+        run
