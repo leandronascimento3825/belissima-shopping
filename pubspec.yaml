@@ -22,6 +22,7 @@ flutter:
   assets:
     - assets/logo.jpg
     - assets/logo-recortada.jpg
+    - assets/logo-redonda.png
     - assets/mulher-celular-cafe.jpg
     - assets/cat-moda.webp
     - assets/cat-beleza.jpg
