@@ -280,6 +280,15 @@ class PaginaInicial extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chaveDemo = GlobalKey();
+    final chavePlanos = GlobalKey();
+    void irPara(GlobalKey chave) {
+      final ctx = chave.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(ctx,
+            duration: const Duration(milliseconds: 600),
+            curve: Curves.easeInOut);
+      }
+    }
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(children: [
@@ -333,13 +342,7 @@ class PaginaInicial extends StatelessWidget {
                                 TextStyle(color: Colors.white, fontSize: 17)),
                       ]),
                   const SizedBox(height: 22),
-                  BotaoLaranja('Ver Demo', () {
-                    final ctx = chaveDemo.currentContext;
-                    if (ctx != null) {
-                      Scrollable.ensureVisible(ctx,
-                          duration: const Duration(milliseconds: 600));
-                    }
-                  }),
+                  BotaoLaranja('Ver Demo', () => irPara(chaveDemo)),
                   const SizedBox(height: 20),
                   doisCelulares('assets/celulares/cel-moda-feminina.png',
                       'assets/celulares/cel-beleza.png'),
@@ -369,10 +372,7 @@ class PaginaInicial extends StatelessWidget {
                   'Clientes de diversos segmentos, em todos os lugares do país!',
                   cor: Colors.white),
               const SizedBox(height: 18),
-              BotaoLaranja(
-                  'Crie seu catálogo',
-                  () => abrirWhats(
-                      'Olá! Quero criar meu catálogo na Belíssima Shopping.')),
+              BotaoLaranja('Crie seu catálogo', () => irPara(chavePlanos)),
               const SizedBox(height: 26),
               CarrosselLoop(
                 altura: 330,
@@ -460,10 +460,7 @@ class PaginaInicial extends StatelessWidget {
                 return Column(children: passos);
               }),
               const SizedBox(height: 6),
-              BotaoLaranja(
-                  'Crie seu catálogo',
-                  () => abrirWhats(
-                      'Olá! Quero criar meu catálogo na Belíssima Shopping.')),
+              BotaoLaranja('Crie seu catálogo', () => irPara(chavePlanos)),
             ]),
           ),
 
@@ -488,10 +485,7 @@ class PaginaInicial extends StatelessWidget {
                       _check(
                           'Receba seu pedido organizado no WhatsApp e esqueça PDF, respostas repetidas e conversas perdidas.'),
                       const SizedBox(height: 10),
-                      BotaoLaranja(
-                          'Crie seu catálogo',
-                          () => abrirWhats(
-                              'Olá! Quero criar meu catálogo na Belíssima Shopping.')),
+                      BotaoLaranja('Crie seu catálogo', () => irPara(chavePlanos)),
                     ]);
                 final foto = ClipRRect(
                   borderRadius: BorderRadius.circular(20),
@@ -528,10 +522,7 @@ class PaginaInicial extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white, fontSize: 17)),
               const SizedBox(height: 20),
-              BotaoLaranja(
-                  'Crie seu catálogo',
-                  () => abrirWhats(
-                      'Olá! Quero criar meu catálogo na Belíssima Shopping.')),
+              BotaoLaranja('Crie seu catálogo', () => irPara(chavePlanos)),
               const SizedBox(height: 20),
               doisCelulares('assets/celulares/cel-casa-decoracao.png',
                   'assets/celulares/cel-moda-masculina.png'),
@@ -541,7 +532,7 @@ class PaginaInicial extends StatelessWidget {
           // Planos
           secao(
             fundo: roxoEscuro,
-            filho: Column(children: [
+            filho: Column(key: chavePlanos, children: [
               tituloSecao('Conheça nossos planos para atacado ou varejo',
                   cor: Colors.white),
               const SizedBox(height: 8),
