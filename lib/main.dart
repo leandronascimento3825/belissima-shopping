@@ -571,7 +571,6 @@ class PaginaInicial extends StatelessWidget {
                 ),
               ),
             ),
-          ),
 
           // Planos
           secao(
