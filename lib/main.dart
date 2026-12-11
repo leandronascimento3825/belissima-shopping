@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
+import 'celulares.dart';
 import 'config.dart';
 import 'termos.dart';
 
@@ -226,29 +227,6 @@ class _CarrosselLoopState extends State<CarrosselLoop> {
   }
 }
 
-// Dois celulares lado a lado, tamanho explícito (nunca somem nem esticam).
-Widget doisCelulares(String a, String b, {double alturaMax = 400}) {
-  return LayoutBuilder(builder: (context, caixa) {
-    var largura = (caixa.maxWidth - 16) / 2;
-    if (largura > 200) largura = 200;
-    var altura = largura * 2.2;
-    if (altura > alturaMax) {
-      altura = alturaMax;
-      largura = altura / 2.2;
-    }
-    Widget cel(String img) => SizedBox(
-          width: largura,
-          height: altura,
-          child: Image.asset(img, fit: BoxFit.contain),
-        );
-    return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-      cel(a),
-      const SizedBox(width: 16),
-      cel(b),
-    ]);
-  });
-}
-
 // ---------- página inicial ----------
 
 const categorias = <(String, String)>[
@@ -296,7 +274,7 @@ class PaginaInicial extends StatelessWidget {
           Container(
             width: double.infinity,
             color: roxo,
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+            padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1100),
@@ -343,9 +321,14 @@ class PaginaInicial extends StatelessWidget {
                       ]),
                   const SizedBox(height: 22),
                   BotaoLaranja('Ver Demo', () => irPara(chaveDemo)),
-                  const SizedBox(height: 20),
-                  doisCelulares('assets/celulares/cel-moda-feminina.webp',
-                      'assets/celulares/cel-beleza.webp'),
+                  const SizedBox(height: 30),
+                  // Igual à referência: WhatsApp inclinado à esquerda,
+                  // loja à direita por cima, cortados embaixo.
+                  const ParCelulares(
+                    telaA: TelaWhatsApp(),
+                    telaB: TelaLoja(),
+                    alturaVisivel: 400,
+                  ),
                 ]),
               ),
             ),
@@ -461,6 +444,35 @@ class PaginaInicial extends StatelessWidget {
               }),
               const SizedBox(height: 6),
               BotaoLaranja('Crie seu catálogo', () => irPara(chavePlanos)),
+              const SizedBox(height: 42),
+              // Igual à referência: card do Instagram atrás, no centro,
+              // círculo lilás e os dois celulares inclinados.
+              Stack(alignment: Alignment.topCenter, children: [
+                Positioned(
+                  top: 60,
+                  child: Container(
+                    width: 430,
+                    height: 430,
+                    decoration: const BoxDecoration(
+                        color: Color(0xFFF1ECFB), shape: BoxShape.circle),
+                  ),
+                ),
+                const CardInstagram(),
+                const Padding(
+                  padding: EdgeInsets.only(top: 96),
+                  child: ParCelulares(
+                    telaA: TelaWhatsApp(varianteEntenda: true),
+                    telaB: TelaLoja(comDestaque: true),
+                    larguraA: 292,
+                    larguraB: 292,
+                    alturaTela: 532,
+                    rotB: 4,
+                    topoA: 36,
+                    topoB: 118,
+                    sobreposicao: 26,
+                  ),
+                ),
+              ]),
             ]),
           ),
 
@@ -510,10 +522,27 @@ class PaginaInicial extends StatelessWidget {
             ]),
           ),
 
-          // Sacolinha Instagram
-          secao(
-            fundo: roxo,
-            filho: Column(children: [
+          // Sacolinha Instagram (degradê roxo → rosa, igual à referência)
+          Container(
+            width: double.infinity,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color(0xFF441559),
+                  Color(0xFF6B1F6E),
+                  Color(0xFFA62B7D),
+                  Color(0xFFC22E8A),
+                ],
+                stops: [0, 0.44, 0.78, 1],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+            ),
+            padding: const EdgeInsets.fromLTRB(20, 50, 20, 0),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1100),
+                child: Column(children: [
               tituloSecao('Integre seu catálogo à sacolinha do Instagram!',
                   cor: Colors.white),
               const SizedBox(height: 14),
@@ -523,10 +552,25 @@ class PaginaInicial extends StatelessWidget {
                   style: TextStyle(color: Colors.white, fontSize: 17)),
               const SizedBox(height: 20),
               BotaoLaranja('Crie seu catálogo', () => irPara(chavePlanos)),
-              const SizedBox(height: 20),
-              doisCelulares('assets/celulares/cel-casa-decoracao.webp',
-                  'assets/celulares/cel-moda-masculina.webp'),
+              const SizedBox(height: 36),
+              // Igual à referência: produto no Instagram atrás,
+              // loja na frente, cortados embaixo.
+              const ParCelulares(
+                telaA: TelaInstagram(),
+                telaB: TelaLojaFrente(),
+                larguraA: 302,
+                larguraB: 326,
+                alturaTela: 580,
+                rotA: -3,
+                rotB: 2,
+                topoA: 74,
+                sobreposicao: 28,
+                alturaVisivel: 430,
+              ),
             ]),
+                ),
+              ),
+            ),
           ),
 
           // Planos
@@ -1080,13 +1124,13 @@ class _PaginaAfiliadoState extends State<PaginaAfiliado> {
               ),
               const SizedBox(height: 22),
               BotaoLaranja('Quero começar a lucrar', _irParaFormulario),
-              const SizedBox(height: 20),
-              doisCelulares('assets/celulares/cel-eletronicos.webp',
-                  'assets/celulares/cel-mercado.webp'),
-              const SizedBox(height: 12),
-              const Text(
-                  'Venda Realizada · Há 2 minutos · R\$ 2.840,00\n25 pessoas compraram seu produto Belíssima Shopping',
-                  textAlign: TextAlign.center),
+              const SizedBox(height: 36),
+              // Igual à referência: loja à esquerda, venda realizada
+              // no celular verde à direita, inteiros.
+              const ParCelulares(
+                telaA: TelaLojaAfiliado(),
+                telaB: TelaVenda(),
+              ),
             ]),
           ),
           secao(
