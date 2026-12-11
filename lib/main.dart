@@ -322,13 +322,30 @@ class PaginaInicial extends StatelessWidget {
                   const SizedBox(height: 22),
                   BotaoLaranja('Ver Demo', () => irPara(chaveDemo)),
                   const SizedBox(height: 30),
-                  // Igual à referência: WhatsApp inclinado à esquerda,
-                  // loja à direita por cima, cortados embaixo.
-                  const ParCelulares(
-                    telaA: TelaWhatsApp(),
-                    telaB: TelaLoja(),
-                    alturaVisivel: 400,
-                  ),
+                  // Igual ao modelo: foto realista de dois celulares
+                  // inclinados (WhatsApp à esquerda, loja à direita),
+                  // cortados embaixo na borda da seção roxa.
+                  LayoutBuilder(builder: (context, constraints) {
+                    final largura = constraints.maxWidth > 640
+                        ? 640.0
+                        : constraints.maxWidth;
+                    return ClipRect(
+                      child: SizedBox(
+                        width: largura,
+                        height: largura * 0.78,
+                        child: OverflowBox(
+                          maxWidth: largura,
+                          maxHeight: double.infinity,
+                          alignment: Alignment.topCenter,
+                          child: Image.asset(
+                            'assets/hero-celulares.png',
+                            width: largura,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
                 ]),
               ),
             ),
