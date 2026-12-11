@@ -542,12 +542,10 @@ class PaginaInicial extends StatelessWidget {
               // Igual ao modelo: dois celulares realistas grandes
               // cortados embaixo, sem sacola nenhuma.
               LayoutBuilder(builder: (context, caixa) {
-                final largura = caixa.maxWidth + 40;
-                return OverflowBox(
-                  maxWidth: largura,
-                  child: Image.asset('assets/instagram-celulares.jpg',
-                      width: largura, fit: BoxFit.contain),
-                );
+                final largura =
+                    caixa.maxWidth > 680 ? 680.0 : caixa.maxWidth;
+                return Image.asset('assets/instagram-celulares.jpg',
+                    width: largura, fit: BoxFit.contain);
               }),
             ]),
                 ),
