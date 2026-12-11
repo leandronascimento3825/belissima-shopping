@@ -324,28 +324,18 @@ class PaginaInicial extends StatelessWidget {
                   const SizedBox(height: 30),
                   // Igual ao modelo: foto realista de dois celulares
                   // inclinados (WhatsApp à esquerda, loja à direita),
-                  // cortados embaixo na borda da seção roxa.
+                  // aparelhos inteiros, sem caixa/limite cortando.
                   LayoutBuilder(builder: (context, constraints) {
                     final largura = constraints.maxWidth > 640
                         ? 640.0
                         : constraints.maxWidth;
-                    return ClipRect(
-                      child: SizedBox(
-                        width: largura,
-                        height: largura * 0.78,
-                        child: OverflowBox(
-                          maxWidth: largura,
-                          maxHeight: double.infinity,
-                          alignment: Alignment.topCenter,
-                          child: Image.asset(
-                            'assets/hero-celulares.png',
-                            width: largura,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                      ),
+                    return Image.asset(
+                      'assets/hero-celulares.png',
+                      width: largura,
+                      fit: BoxFit.contain,
                     );
                   }),
+                  const SizedBox(height: 28),
                 ]),
               ),
             ),
