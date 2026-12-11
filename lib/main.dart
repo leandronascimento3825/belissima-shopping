@@ -452,34 +452,13 @@ class PaginaInicial extends StatelessWidget {
               const SizedBox(height: 6),
               BotaoLaranja('Crie seu catálogo', () => irPara(chavePlanos)),
               const SizedBox(height: 42),
-              // Igual à referência: card do Instagram atrás, no centro,
-              // círculo lilás e os dois celulares inclinados.
-              Stack(alignment: Alignment.topCenter, children: [
-                Positioned(
-                  top: 60,
-                  child: Container(
-                    width: 430,
-                    height: 430,
-                    decoration: const BoxDecoration(
-                        color: Color(0xFFF1ECFB), shape: BoxShape.circle),
-                  ),
-                ),
-                const CardInstagram(),
-                const Padding(
-                  padding: EdgeInsets.only(top: 96),
-                  child: ParCelulares(
-                    telaA: TelaWhatsApp(varianteEntenda: true),
-                    telaB: TelaLoja(comDestaque: true),
-                    larguraA: 292,
-                    larguraB: 292,
-                    alturaTela: 532,
-                    rotB: 4,
-                    topoA: 36,
-                    topoB: 118,
-                    sobreposicao: 26,
-                  ),
-                ),
-              ]),
+              // Igual ao modelo: celulares realistas inteiros inclinados
+              // sobre círculo lilás, card Instagram atrás no centro.
+              LayoutBuilder(builder: (context, caixa) {
+                final largura = caixa.maxWidth > 680 ? 680.0 : caixa.maxWidth;
+                return Image.asset('assets/entenda-celulares.jpg',
+                    width: largura, fit: BoxFit.contain);
+              }),
             ]),
           ),
 
@@ -560,20 +539,16 @@ class PaginaInicial extends StatelessWidget {
               const SizedBox(height: 20),
               BotaoLaranja('Crie seu catálogo', () => irPara(chavePlanos)),
               const SizedBox(height: 36),
-              // Igual à referência: produto no Instagram atrás,
-              // loja na frente, cortados embaixo.
-              const ParCelulares(
-                telaA: TelaInstagram(),
-                telaB: TelaLojaFrente(),
-                larguraA: 302,
-                larguraB: 326,
-                alturaTela: 580,
-                rotA: -3,
-                rotB: 2,
-                topoA: 74,
-                sobreposicao: 28,
-                alturaVisivel: 430,
-              ),
+              // Igual ao modelo: dois celulares realistas grandes
+              // cortados embaixo, sem sacola nenhuma.
+              LayoutBuilder(builder: (context, caixa) {
+                final largura = caixa.maxWidth + 40;
+                return OverflowBox(
+                  maxWidth: largura,
+                  child: Image.asset('assets/instagram-celulares.jpg',
+                      width: largura, fit: BoxFit.contain),
+                );
+              }),
             ]),
                 ),
               ),
