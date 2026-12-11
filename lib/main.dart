@@ -90,13 +90,15 @@ class LogoNome extends StatelessWidget {
 class BotaoLaranja extends StatelessWidget {
   final String texto;
   final VoidCallback onPressed;
-  const BotaoLaranja(this.texto, this.onPressed, {super.key});
+  final Color cor;
+  const BotaoLaranja(this.texto, this.onPressed,
+      {super.key, this.cor = laranja});
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
-        backgroundColor: laranja,
+        backgroundColor: cor,
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
@@ -1112,13 +1114,15 @@ class _PaginaAfiliadoState extends State<PaginaAfiliado> {
                         TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
               ),
               const SizedBox(height: 22),
-              BotaoLaranja('Quero começar a lucrar', _irParaFormulario),
+              BotaoLaranja('Quero começar a lucrar', _irParaFormulario,
+                  cor: const Color(0xFFFFB300)),
               const SizedBox(height: 36),
               // Igual à referência: loja à esquerda, venda realizada
               // no celular verde à direita, inteiros.
               const ParCelulares(
                 telaA: TelaLojaAfiliado(),
                 telaB: TelaVenda(),
+                claro: true,
               ),
             ]),
           ),
@@ -1131,7 +1135,10 @@ class _PaginaAfiliadoState extends State<PaginaAfiliado> {
                   style: TextStyle(fontSize: 17)),
               const SizedBox(height: 24),
               _cardPasso(Icons.assignment, 'Faça seu cadastro',
-                  'Faça um pré-cadastro clicando aqui, preencha os dados necessários e conclua o processo via WhatsApp.',
+                  'Faça um pré-cadastro clicando ',
+                  linkTexto: 'aqui',
+                  textoDepoisLink:
+                      ', preencha os dados necessários e conclua o processo via WhatsApp.',
                   aoTocar: _irParaFormulario),
               _cardPasso(Icons.mark_email_read, 'Receba a confirmação',
                   'Enviamos as informações por e-mail e WhatsApp e você também pode verificar o seu link de divulgação no painel do WhatsApp.'),
@@ -1172,6 +1179,8 @@ class _PaginaAfiliadoState extends State<PaginaAfiliado> {
                   _stat('+4', 'anos de mercado'),
                   _stat('5', 'países alcançados'),
                   _stat('+4500', 'lojistas atendidos'),
+                  const SizedBox(height: 26),
+                  const _CelularNotebook(),
                 ]),
           ),
           // Formulário de afiliado (salva no banco de dados)
@@ -1233,17 +1242,19 @@ class _PaginaAfiliadoState extends State<PaginaAfiliado> {
             ]),
           ),
           secao(
-            fundo: Colors.white,
+            fundo: roxo,
             filho: Column(children: [
-              tituloSecao('Dúvidas frequentes'),
+              tituloSecao('Dúvidas frequentes', cor: Colors.white),
               const SizedBox(height: 20),
-              for (final f in faqAfiliado) _faqItem(f.$1, f.$2),
+              for (final f in faqAfiliado)
+                _faqItem(f.$1, f.$2, escuro: true),
               const SizedBox(height: 16),
               GestureDetector(
                 onTap: () => Navigator.of(context).pop(),
                 child: const Text('Voltar para a página inicial',
                     style: TextStyle(
-                        color: roxo, decoration: TextDecoration.underline)),
+                        color: Colors.white,
+                        decoration: TextDecoration.underline)),
               ),
             ]),
           ),
@@ -1273,7 +1284,7 @@ class _PaginaAfiliadoState extends State<PaginaAfiliado> {
   }
 
   Widget _cardPasso(IconData icone, String titulo, String texto,
-      {VoidCallback? aoTocar}) {
+      {VoidCallback? aoTocar, String? linkTexto, String? textoDepoisLink}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
       child: GestureDetector(
@@ -1293,9 +1304,25 @@ class _PaginaAfiliadoState extends State<PaginaAfiliado> {
                 style: const TextStyle(
                     color: roxo, fontSize: 20, fontWeight: FontWeight.bold)),
             const SizedBox(height: 10),
-            Text(texto,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 16)),
+            linkTexto == null
+                ? Text(texto,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 16))
+                : Text.rich(
+                    TextSpan(children: [
+                      TextSpan(text: texto),
+                      TextSpan(
+                          text: linkTexto,
+                          style: const TextStyle(
+                              color: verdeAgua,
+                              fontWeight: FontWeight.bold,
+                              decoration: TextDecoration.underline),
+                          recognizer: TapGestureRecognizer()
+                            ..onTap = aoTocar),
+                      TextSpan(text: textoDepoisLink ?? ''),
+                    ]),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 16)),
           ]),
         ),
       ),
@@ -1317,6 +1344,85 @@ class _PaginaAfiliadoState extends State<PaginaAfiliado> {
     );
   }
 }
+
+// Celular inclinado ao lado de notebook, igual ao modelo (Conheça).
+class _CelularNotebook extends StatelessWidget {
+  const _CelularNotebook();
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, caixa) {
+      final largura = caixa.maxWidth > 640 ? 640.0 : caixa.maxWidth;
+      return Center(
+        child: SizedBox(
+          width: largura,
+          height: largura * 0.62,
+          child: Stack(clipBehavior: Clip.none, children: [
+            // notebook
+            Positioned(
+              right: 0,
+              top: largura * 0.06,
+              child: Column(children: [
+                Container(
+                  width: largura * 0.68,
+                  height: largura * 0.44,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2B2B33),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  padding: const EdgeInsets.all(10),
+                  child: Container(
+                    decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8)),
+                    child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          ClipOval(
+                              child: Image.asset('assets/logo-redonda.png',
+                                  width: 74, height: 74, fit: BoxFit.cover)),
+                          const SizedBox(height: 10),
+                          const Text('Belíssima Shopping',
+                              style: TextStyle(
+                                  color: roxo,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 17)),
+                          const SizedBox(height: 4),
+                          const Text('Sua loja vendendo online',
+                              style: TextStyle(
+                                  color: Color(0xFF6B5A73), fontSize: 12.5)),
+                        ]),
+                  ),
+                ),
+                Container(
+                  width: largura * 0.74,
+                  height: 12,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF3A3A44),
+                    borderRadius:
+                        BorderRadius.vertical(bottom: Radius.circular(10)),
+                  ),
+                ),
+              ]),
+            ),
+            // celular inclinado na frente, à esquerda
+            Positioned(
+              left: largura * 0.02,
+              bottom: 0,
+              child: Transform.rotate(
+                angle: -0.10,
+                child: Image.asset(
+                    'assets/celulares/cel-moda-feminina.webp',
+                    width: largura * 0.34,
+                    fit: BoxFit.contain),
+              ),
+            ),
+          ]),
+        ),
+      );
+    });
+  }
+}
+
 
 const faqAfiliado = <(String, String)>[
   ('O que é um Afiliado?',

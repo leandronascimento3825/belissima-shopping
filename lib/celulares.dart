@@ -30,6 +30,7 @@ class ParCelulares extends StatelessWidget {
   final double topoB;
   final double sobreposicao;
   final double? alturaVisivel;
+  final bool claro; // aparelho branco (página de afiliado)
 
   const ParCelulares({
     super.key,
@@ -44,6 +45,7 @@ class ParCelulares extends StatelessWidget {
     this.topoB = 0,
     this.sobreposicao = 30,
     this.alturaVisivel,
+    this.claro = false,
   });
 
   @override
@@ -71,6 +73,7 @@ class ParCelulares extends StatelessWidget {
                   child: _Aparelho(
                       largura: larguraA,
                       alturaTela: alturaTela,
+                      claro: claro,
                       tela: telaA),
                 ),
               ),
@@ -82,6 +85,7 @@ class ParCelulares extends StatelessWidget {
                   child: _Aparelho(
                       largura: larguraB,
                       alturaTela: alturaTela,
+                      claro: claro,
                       tela: telaB),
                 ),
               ),
@@ -97,8 +101,12 @@ class _Aparelho extends StatelessWidget {
   final double largura;
   final double alturaTela;
   final Widget tela;
+  final bool claro;
   const _Aparelho(
-      {required this.largura, required this.alturaTela, required this.tela});
+      {required this.largura,
+      required this.alturaTela,
+      required this.tela,
+      this.claro = false});
 
   @override
   Widget build(BuildContext context) {
@@ -106,12 +114,17 @@ class _Aparelho extends StatelessWidget {
       width: largura,
       padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A051F),
+        color: claro ? Colors.white : const Color(0xFF1A051F),
         borderRadius: BorderRadius.circular(42),
-        border: Border.all(color: _roxoEscuro),
-        boxShadow: const [
+        border: Border.all(
+            color: claro ? const Color(0xFFD9D2E8) : _roxoEscuro),
+        boxShadow: [
           BoxShadow(
-              color: Color(0x802A0A38), blurRadius: 64, offset: Offset(0, 36)),
+              color: claro
+                  ? const Color(0x33441559)
+                  : const Color(0x802A0A38),
+              blurRadius: 64,
+              offset: const Offset(0, 36)),
         ],
       ),
       child: ClipRRect(
