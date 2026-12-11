@@ -508,49 +508,59 @@ class PaginaInicial extends StatelessWidget {
             ]),
           ),
 
-          // Sacolinha Instagram (degradê roxo → rosa, igual à referência)
+          // Sacolinha Instagram: degradê roxo → rosa cobrindo a
+          // SEÇÃO INTEIRA de ponta a ponta, igual ao modelo
+          // (sem retângulo atrás dos celulares, sem sacola).
           Container(
             width: double.infinity,
             decoration: const BoxDecoration(
               gradient: LinearGradient(
                 colors: [
                   Color(0xFF441559),
-                  Color(0xFF6B1F6E),
-                  Color(0xFFA62B7D),
+                  Color(0xFF7A1E7A),
                   Color(0xFFC22E8A),
+                  Color(0xFFE03A8C),
                 ],
-                stops: [0, 0.44, 0.78, 1],
+                stops: [0, 0.45, 0.8, 1],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),
             ),
-            padding: const EdgeInsets.fromLTRB(20, 50, 20, 0),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1100),
-                child: Column(children: [
-              tituloSecao('Integre seu catálogo à sacolinha do Instagram!',
-                  cor: Colors.white),
-              const SizedBox(height: 14),
-              const Text(
-                  'A Belíssima Shopping pode ser integrada à ferramenta de compras do Instagram, mas os benefícios do nosso catálogo não param por aí...',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white, fontSize: 17)),
-              const SizedBox(height: 20),
-              BotaoLaranja('Crie seu catálogo', () => irPara(chavePlanos)),
+            padding: const EdgeInsets.fromLTRB(0, 50, 0, 0),
+            child: Column(children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1100),
+                    child: Column(children: [
+                      tituloSecao(
+                          'Integre seu catálogo à sacolinha do Instagram!',
+                          cor: Colors.white),
+                      const SizedBox(height: 14),
+                      const Text(
+                          'A Belíssima Shopping pode ser integrada à ferramenta de compras do Instagram, mas os benefícios do nosso catálogo não param por aí...',
+                          textAlign: TextAlign.center,
+                          style:
+                              TextStyle(color: Colors.white, fontSize: 17)),
+                      const SizedBox(height: 20),
+                      BotaoLaranja(
+                          'Crie seu catálogo', () => irPara(chavePlanos)),
+                    ]),
+                  ),
+                ),
+              ),
               const SizedBox(height: 36),
-              // Igual ao modelo: dois celulares realistas grandes
-              // cortados embaixo, sem sacola nenhuma.
+              // Celulares com fundo transparente sobre o mesmo
+              // degradê, grandes, cortados embaixo na borda da seção.
               LayoutBuilder(builder: (context, caixa) {
                 final largura =
-                    caixa.maxWidth > 680 ? 680.0 : caixa.maxWidth;
-                return Image.asset('assets/instagram-celulares.jpg',
+                    caixa.maxWidth > 760 ? 760.0 : caixa.maxWidth;
+                return Image.asset('assets/instagram-celulares.png',
                     width: largura, fit: BoxFit.contain);
               }),
             ]),
-                ),
-              ),
-            ),
+          ),
 
           // Planos
           secao(
