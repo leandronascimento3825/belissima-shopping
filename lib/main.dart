@@ -5,6 +5,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
@@ -670,18 +671,14 @@ class PaginaInicial extends StatelessWidget {
               tituloSecao('Dúvidas frequentes', cor: Colors.white),
               const SizedBox(height: 20),
               for (final f in faqPrincipal)
-                _faqItem(f.$1, f.$2, escuro: true),
-              const SizedBox(height: 16),
-              GestureDetector(
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => const PaginaAfiliado())),
-                child: const Text('Quero ser um afiliado!',
-                    style: TextStyle(
-                        color: verdeAgua,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        decoration: TextDecoration.underline)),
-              ),
+                _faqItem(f.$1, f.$2,
+                    escuro: true,
+                    textoLink: f.$1.startsWith('Vocês possuem parcerias')
+                        ? ' Quero ser um afiliado!'
+                        : null,
+                    aoTocarLink: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                            builder: (_) => const PaginaAfiliado()))),
             ]),
           ),
 
@@ -856,7 +853,8 @@ class PaginaInicial extends StatelessWidget {
   }
 }
 
-Widget _faqItem(String pergunta, String resposta, {bool escuro = false}) {
+Widget _faqItem(String pergunta, String resposta,
+    {bool escuro = false, String? textoLink, VoidCallback? aoTocarLink}) {
   final corTexto = escuro ? Colors.white : Colors.black;
   return Center(
     child: ConstrainedBox(
@@ -879,8 +877,21 @@ Widget _faqItem(String pergunta, String resposta, {bool escuro = false}) {
                 padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
                 child: Align(
                     alignment: Alignment.centerLeft,
-                    child:
-                        Text(resposta, style: TextStyle(color: corTexto))),
+                    child: textoLink == null
+                        ? Text(resposta, style: TextStyle(color: corTexto))
+                        : Text.rich(TextSpan(children: [
+                            TextSpan(
+                                text: resposta,
+                                style: TextStyle(color: corTexto)),
+                            TextSpan(
+                                text: textoLink,
+                                style: const TextStyle(
+                                    color: verdeAgua,
+                                    fontWeight: FontWeight.bold,
+                                    decoration: TextDecoration.underline),
+                                recognizer: TapGestureRecognizer()
+                                  ..onTap = aoTocarLink),
+                          ]))),
               ),
             ],
           ),
