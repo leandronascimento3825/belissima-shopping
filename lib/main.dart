@@ -52,17 +52,21 @@ class LogoNome extends StatelessWidget {
   const LogoNome({super.key, this.claro = true});
   @override
   Widget build(BuildContext context) {
-    return Row(mainAxisSize: MainAxisSize.min, children: [
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
       Container(
         decoration: BoxDecoration(
             border: Border.all(color: Colors.black, width: 1),
             borderRadius: BorderRadius.circular(8)),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(7),
-          child: Image.asset('assets/logo.jpg', width: 48, height: 48),
+          child: Image.asset('assets/logo-recortada.jpg',
+              width: 168, height: 64, fit: BoxFit.cover),
         ),
       ),
-      const SizedBox(width: 10),
+      const SizedBox(width: 12),
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('Belíssima',
             style: TextStyle(
@@ -77,7 +81,8 @@ class LogoNome extends StatelessWidget {
                 letterSpacing: 3,
                 height: 1.1)),
       ]),
-    ]);
+      ]),
+    );
   }
 }
 
@@ -105,10 +110,10 @@ Widget secao({required Color fundo, required Widget filho}) {
   return Container(
     width: double.infinity,
     color: fundo,
-    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
+    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
     child: Center(
       child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 900), child: filho),
+          constraints: const BoxConstraints(maxWidth: 1100), child: filho),
     ),
   );
 }
@@ -136,17 +141,45 @@ class _CarrosselLoopState extends State<CarrosselLoop> {
   final _ctrl = ScrollController();
   Timer? _timer;
   bool _segurando = false;
+  double _larguraAtual = 260;
 
   @override
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(milliseconds: 50), (_) {
       if (!_ctrl.hasClients || _segurando) return;
-      final conjunto = widget.larguraItem * widget.itens.length;
+      final conjunto = _larguraAtual * widget.itens.length;
       var novo = _ctrl.offset + 2.5; // ~50px/s
       if (novo >= conjunto) novo -= conjunto;
       _ctrl.jumpTo(novo);
     });
+  }
+
+  void _mover(double direcao) {
+    if (!_ctrl.hasClients) return;
+    final conjunto = _larguraAtual * widget.itens.length;
+    var novo = _ctrl.offset + direcao * _larguraAtual;
+    if (novo >= conjunto) novo -= conjunto;
+    if (novo < 0) novo += conjunto;
+    _ctrl.animateTo(novo,
+        duration: const Duration(milliseconds: 350), curve: Curves.easeOut);
+  }
+
+  Widget _seta(IconData icone, double direcao) {
+    return Material(
+      color: Colors.white,
+      shape: const CircleBorder(),
+      elevation: 3,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: () => _mover(direcao),
+        child: SizedBox(
+          width: 40,
+          height: 40,
+          child: Icon(icone, color: roxo, size: 26),
+        ),
+      ),
+    );
   }
 
   @override
@@ -159,48 +192,86 @@ class _CarrosselLoopState extends State<CarrosselLoop> {
   @override
   Widget build(BuildContext context) {
     final repetidos = [...widget.itens, ...widget.itens, ...widget.itens];
-    return Listener(
-      onPointerDown: (_) => _segurando = true,
-      onPointerUp: (_) => _segurando = false,
-      onPointerCancel: (_) => _segurando = false,
-      child: SizedBox(
-        height: widget.altura,
-        child: ListView.builder(
-          controller: _ctrl,
-          scrollDirection: Axis.horizontal,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: repetidos.length,
-          itemBuilder: (_, i) =>
-              SizedBox(width: widget.larguraItem, child: repetidos[i]),
+    return LayoutBuilder(builder: (context, caixa) {
+      // Cartão central inteiro, com uma espiada dos lados e espaço p/ setas.
+      final largura = widget.larguraItem < caixa.maxWidth - 64
+          ? widget.larguraItem
+          : caixa.maxWidth - 64;
+      _larguraAtual = largura;
+      return Listener(
+        onPointerDown: (_) => _segurando = true,
+        onPointerUp: (_) => _segurando = false,
+        onPointerCancel: (_) => _segurando = false,
+        child: SizedBox(
+          height: widget.altura,
+          child: Stack(alignment: Alignment.center, children: [
+            ListView.builder(
+              controller: _ctrl,
+              scrollDirection: Axis.horizontal,
+              physics: const NeverScrollableScrollPhysics(),
+              padding:
+                  EdgeInsets.symmetric(horizontal: (caixa.maxWidth - largura) / 2),
+              itemCount: repetidos.length,
+              itemBuilder: (_, i) =>
+                  SizedBox(width: largura, child: repetidos[i]),
+            ),
+            Positioned(
+                left: 0, child: _seta(Icons.chevron_left, -1)),
+            Positioned(
+                right: 0, child: _seta(Icons.chevron_right, 1)),
+          ]),
         ),
-      ),
-    );
+      );
+    });
   }
+}
+
+// Dois celulares lado a lado, tamanho explícito (nunca somem nem esticam).
+Widget doisCelulares(String a, String b, {double alturaMax = 400}) {
+  return LayoutBuilder(builder: (context, caixa) {
+    var largura = (caixa.maxWidth - 16) / 2;
+    if (largura > 200) largura = 200;
+    var altura = largura * 2.2;
+    if (altura > alturaMax) {
+      altura = alturaMax;
+      largura = altura / 2.2;
+    }
+    Widget cel(String img) => SizedBox(
+          width: largura,
+          height: altura,
+          child: Image.asset(img, fit: BoxFit.contain),
+        );
+    return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+      cel(a),
+      const SizedBox(width: 16),
+      cel(b),
+    ]);
+  });
 }
 
 // ---------- página inicial ----------
 
 const categorias = <(String, String)>[
-  ('Moda feminina', 'cel-moda-feminina.webp'),
-  ('Moda masculina', 'cel-moda-masculina.webp'),
-  ('Calçados', 'cel-calcados.webp'),
-  ('Beleza', 'cel-beleza.webp'),
-  ('Perfumaria', 'cel-perfumaria.webp'),
-  ('Mercado', 'cel-mercado.webp'),
-  ('Lanches', 'cel-lanches.webp'),
-  ('Eletrônicos', 'cel-eletronicos.webp'),
-  ('Casa e decoração', 'cel-casa-decoracao.webp'),
-  ('Moda infantil', 'cel-moda-infantil.webp'),
-  ('Esportes', 'cel-esportes.webp'),
-  ('Pet shop', 'cel-pet-shop.webp'),
-  ('Papelaria', 'cel-papelaria.webp'),
-  ('Farmácia', 'cel-farmacia.webp'),
-  ('Joias e bijuterias', 'cel-joias-bijuterias.webp'),
-  ('Bolsas e acessórios', 'cel-bolsas-acessorios.webp'),
-  ('Móveis', 'cel-moveis.webp'),
-  ('Autopeças', 'cel-autopecas.webp'),
-  ('Floricultura', 'cel-floricultura.webp'),
-  ('Ótica', 'cel-otica.webp'),
+  ('Moda feminina', 'cel-moda-feminina.png'),
+  ('Moda masculina', 'cel-moda-masculina.png'),
+  ('Calçados', 'cel-calcados.png'),
+  ('Beleza', 'cel-beleza.png'),
+  ('Perfumaria', 'cel-perfumaria.png'),
+  ('Mercado', 'cel-mercado.png'),
+  ('Lanches', 'cel-lanches.png'),
+  ('Eletrônicos', 'cel-eletronicos.png'),
+  ('Casa e decoração', 'cel-casa-decoracao.png'),
+  ('Moda infantil', 'cel-moda-infantil.png'),
+  ('Esportes', 'cel-esportes.png'),
+  ('Pet shop', 'cel-pet-shop.png'),
+  ('Papelaria', 'cel-papelaria.png'),
+  ('Farmácia', 'cel-farmacia.png'),
+  ('Joias e bijuterias', 'cel-joias-bijuterias.png'),
+  ('Bolsas e acessórios', 'cel-bolsas-acessorios.png'),
+  ('Móveis', 'cel-moveis.png'),
+  ('Autopeças', 'cel-autopecas.png'),
+  ('Floricultura', 'cel-floricultura.png'),
+  ('Ótica', 'cel-otica.png'),
 ];
 
 class PaginaInicial extends StatelessWidget {
@@ -216,14 +287,14 @@ class PaginaInicial extends StatelessWidget {
           Container(
             width: double.infinity,
             color: roxo,
-            padding: const EdgeInsets.fromLTRB(24, 28, 24, 36),
+            padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 900),
+                constraints: const BoxConstraints(maxWidth: 1100),
                 child: Column(children: [
                   const Align(
                       alignment: Alignment.centerLeft, child: LogoNome()),
-                  const SizedBox(height: 36),
+                  const SizedBox(height: 24),
                   Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -269,17 +340,9 @@ class PaginaInicial extends StatelessWidget {
                           duration: const Duration(milliseconds: 600));
                     }
                   }),
-                  const SizedBox(height: 28),
-                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Flexible(
-                        child: Image.asset(
-                            'assets/celulares/cel-moda-feminina.png',
-                            height: 380)),
-                    const SizedBox(width: 16),
-                    Flexible(
-                        child: Image.asset('assets/celulares/cel-beleza.png',
-                            height: 380)),
-                  ]),
+                  const SizedBox(height: 20),
+                  doisCelulares('assets/celulares/cel-moda-feminina.png',
+                      'assets/celulares/cel-beleza.png'),
                 ]),
               ),
             ),
@@ -312,7 +375,7 @@ class PaginaInicial extends StatelessWidget {
                       'Olá! Quero criar meu catálogo na Belíssima Shopping.')),
               const SizedBox(height: 26),
               CarrosselLoop(
-                altura: 300,
+                altura: 330,
                 larguraItem: 260,
                 itens: [
                   _cardLoja('assets/cat-moda.webp', 'Moda',
@@ -378,13 +441,25 @@ class PaginaInicial extends StatelessWidget {
             fundo: Colors.white,
             filho: Column(children: [
               tituloSecao('Entenda como a Belíssima Shopping te ajuda a vender!'),
-              const SizedBox(height: 28),
-              _passo('1', 'O cliente vê seu link nas redes sociais'),
-              _passo('2',
-                  'Ele acessa sua loja virtual e escolhe os produtos com facilidade'),
-              _passo('3',
-                  'Os pedidos chegam de forma organizada no seu WhatsApp'),
-              const SizedBox(height: 10),
+              const SizedBox(height: 24),
+              LayoutBuilder(builder: (context, caixa) {
+                final passos = [
+                  _passo('1', 'O cliente vê seu link nas redes sociais'),
+                  _passo('2',
+                      'Ele acessa sua loja virtual e escolhe os produtos com facilidade'),
+                  _passo('3',
+                      'Os pedidos chegam de forma organizada no seu WhatsApp'),
+                ];
+                if (caixa.maxWidth > 720) {
+                  return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final p in passos) Expanded(child: p),
+                      ]);
+                }
+                return Column(children: passos);
+              }),
+              const SizedBox(height: 6),
               BotaoLaranja(
                   'Crie seu catálogo',
                   () => abrirWhats(
@@ -395,34 +470,50 @@ class PaginaInicial extends StatelessWidget {
           // Vitrine online
           secao(
             fundo: lilasClaro,
-            filho: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  tituloSecao('Crie sua vitrine online e agilize suas vendas!'),
-                  const SizedBox(height: 14),
-                  const Text(
-                      'Com a Belíssima Shopping, você exibe seus produtos online e integra facilmente ao WhatsApp e à sacolinha do Instagram.',
-                      style: TextStyle(fontSize: 17)),
-                  const SizedBox(height: 18),
-                  _check(
-                      'Integre seu catálogo à sacolinha do Instagram e exponha seus produtos sem taxas ou comissões.'),
-                  _check(
-                      'Crie sua vitrine online em 5 minutos e comece a vender de forma simples e organizada.'),
-                  _check(
-                      'Receba seu pedido organizado no WhatsApp e esqueça PDF, respostas repetidas e conversas perdidas.'),
-                  const SizedBox(height: 18),
-                  BotaoLaranja(
-                      'Crie seu catálogo',
-                      () => abrirWhats(
-                          'Olá! Quero criar meu catálogo na Belíssima Shopping.')),
-                  const SizedBox(height: 24),
-                  Center(
-                      child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: Image.asset('assets/mulher-celular-cafe.jpg',
-                        height: 360, fit: BoxFit.cover),
-                  )),
-                ]),
+            filho: Column(children: [
+              tituloSecao('Crie sua vitrine online e agilize suas vendas!'),
+              const SizedBox(height: 20),
+              LayoutBuilder(builder: (context, caixa) {
+                final texto = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                          'Com a Belíssima Shopping, você exibe seus produtos online e integra facilmente ao WhatsApp e à sacolinha do Instagram.',
+                          style: TextStyle(fontSize: 17)),
+                      const SizedBox(height: 18),
+                      _check(
+                          'Integre seu catálogo à sacolinha do Instagram e exponha seus produtos sem taxas ou comissões.'),
+                      _check(
+                          'Crie sua vitrine online em 5 minutos e comece a vender de forma simples e organizada.'),
+                      _check(
+                          'Receba seu pedido organizado no WhatsApp e esqueça PDF, respostas repetidas e conversas perdidas.'),
+                      const SizedBox(height: 10),
+                      BotaoLaranja(
+                          'Crie seu catálogo',
+                          () => abrirWhats(
+                              'Olá! Quero criar meu catálogo na Belíssima Shopping.')),
+                    ]);
+                final foto = ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: Image.asset('assets/mulher-celular-cafe.jpg',
+                      height: 380, width: 320, fit: BoxFit.cover),
+                );
+                if (caixa.maxWidth > 760) {
+                  return Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(child: texto),
+                        const SizedBox(width: 36),
+                        foto,
+                      ]);
+                }
+                return Column(children: [
+                  texto,
+                  const SizedBox(height: 22),
+                  Center(child: foto),
+                ]);
+              }),
+            ]),
           ),
 
           // Sacolinha Instagram
@@ -441,16 +532,9 @@ class PaginaInicial extends StatelessWidget {
                   'Crie seu catálogo',
                   () => abrirWhats(
                       'Olá! Quero criar meu catálogo na Belíssima Shopping.')),
-              const SizedBox(height: 26),
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Flexible(
-                    child: Image.asset('assets/celulares/cel-casa-decoracao.png',
-                        height: 380)),
-                const SizedBox(width: 16),
-                Flexible(
-                    child: Image.asset('assets/celulares/cel-moda-masculina.png',
-                        height: 380)),
-              ]),
+              const SizedBox(height: 20),
+              doisCelulares('assets/celulares/cel-casa-decoracao.png',
+                  'assets/celulares/cel-moda-masculina.png'),
             ]),
           ),
 
@@ -517,7 +601,10 @@ class PaginaInicial extends StatelessWidget {
               ),
               const SizedBox(height: 32),
               // Garantia
-              Container(
+              Center(
+                  child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
@@ -540,7 +627,8 @@ class PaginaInicial extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 16)),
                 ]),
-              ),
+                ),
+              )),
               const SizedBox(height: 20),
               GestureDetector(
                 onTap: () =>
@@ -646,7 +734,7 @@ class PaginaInicial extends StatelessWidget {
 
   Widget _passo(String n, String texto) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 26),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
       child: Column(children: [
         CircleAvatar(
             radius: 34,
@@ -680,7 +768,10 @@ class PaginaInicial extends StatelessWidget {
     required List<String> incluidos,
     required List<String> excluidos,
   }) {
-    return Container(
+    return Center(
+        child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 640),
+      child: Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -737,7 +828,8 @@ class PaginaInicial extends StatelessWidget {
             () => abrirWhats(
                 'Olá! Quero começar com o $nome da Belíssima Shopping. Pode me passar valores e condições?')),
       ]),
-    );
+      ),
+        ));
   }
 
   Widget _depoimento(String nome, String loja, String texto) {
@@ -775,21 +867,37 @@ class PaginaInicial extends StatelessWidget {
 
 Widget _faqItem(String pergunta, String resposta, {bool escuro = false}) {
   final corTexto = escuro ? Colors.white : Colors.black;
-  return Theme(
-    data: ThemeData(dividerColor: escuro ? Colors.white24 : Colors.black12),
-    child: ExpansionTile(
-      iconColor: verdeAgua,
-      collapsedIconColor: verdeAgua,
-      title: Text(pergunta,
-          style: TextStyle(color: corTexto, fontWeight: FontWeight.bold)),
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(resposta, style: TextStyle(color: corTexto))),
+  return Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 860),
+      child: Column(children: [
+        Theme(
+          data: ThemeData(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            tilePadding: const EdgeInsets.symmetric(horizontal: 8),
+            childrenPadding: EdgeInsets.zero,
+            iconColor: verdeAgua,
+            collapsedIconColor: verdeAgua,
+            title: Text(pergunta,
+                style: TextStyle(
+                    color: corTexto,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold)),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+                child: Align(
+                    alignment: Alignment.centerLeft,
+                    child:
+                        Text(resposta, style: TextStyle(color: corTexto))),
+              ),
+            ],
+          ),
         ),
-      ],
+        Divider(
+            height: 1,
+            color: escuro ? Colors.white24 : Colors.black12),
+      ]),
     ),
   );
 }
@@ -941,7 +1049,7 @@ class _PaginaAfiliadoState extends State<PaginaAfiliado> {
               const Align(
                   alignment: Alignment.centerLeft,
                   child: LogoNome(claro: false)),
-              const SizedBox(height: 36),
+              const SizedBox(height: 24),
               const Text.rich(
                 TextSpan(children: [
                   TextSpan(text: 'Seja um afiliado\ne aumente seus\n'),
@@ -971,16 +1079,9 @@ class _PaginaAfiliadoState extends State<PaginaAfiliado> {
               ),
               const SizedBox(height: 22),
               BotaoLaranja('Quero começar a lucrar', _irParaFormulario),
-              const SizedBox(height: 28),
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Flexible(
-                    child: Image.asset('assets/celulares/cel-eletronicos.png',
-                        height: 400)),
-                const SizedBox(width: 16),
-                Flexible(
-                    child: Image.asset('assets/celulares/cel-mercado.png',
-                        height: 400)),
-              ]),
+              const SizedBox(height: 20),
+              doisCelulares('assets/celulares/cel-eletronicos.png',
+                  'assets/celulares/cel-mercado.png'),
               const SizedBox(height: 12),
               const Text(
                   'Venda Realizada · Há 2 minutos · R\$ 2.840,00\n25 pessoas compraram seu produto Belíssima Shopping',

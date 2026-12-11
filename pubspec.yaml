@@ -21,6 +21,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/logo.jpg
+    - assets/logo-recortada.jpg
     - assets/mulher-celular-cafe.jpg
     - assets/cat-moda.webp
     - assets/cat-beleza.jpg
