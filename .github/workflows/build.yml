@@ -49,7 +49,9 @@ jobs:
       - name: Dependências
         run: flutter pub get
       - name: Versão web
-        run: flutter build web --release --base-href /belissima-shopping/
+        run: flutter build web --release --base-href /
+      - name: Dominio proprio (CNAME)
+        run: echo "belissimashopping.com" > build/web/CNAME
       - name: Guardar site (pasta build/web)
         uses: actions/upload-artifact@v4
         with:
