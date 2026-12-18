@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/loja-virtual/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Loja Virtual">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="loja_virtual">
+  
+
+  <!-- Favicon -->
+  
+
+  <title>Loja Virtual</title>
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <script>
+    // Fontes vao como .b64 (texto) porque o upload nao aceita binarios;
+    // aqui decodificamos na hora que o Flutter pede a fonte.
+    (function () {
+      var origFetch = window.fetch.bind(window);
+      window.fetch = function (input, init) {
+        var url = (typeof input === 'string') ? input : (input && input.url) || '';
+        if (/\.(otf|ttf)(\?|$)/.test(url)) {
+          return origFetch(url + '.b64', init).then(function (r) {
+            if (!r.ok) return r;
+            return r.text().then(function (b64) {
+              var bin = atob(b64.trim());
+              var bytes = new Uint8Array(bin.length);
+              for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+              return new Response(bytes, {status: 200, headers: {'Content-Type': 'font/otf'}});
+            });
+          });
+        }
+        return origFetch(input, init);
+      };
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
