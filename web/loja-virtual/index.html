@@ -96,6 +96,39 @@
       document.head.appendChild(estilo);
     })();
   </script>
-  <script src="flutter_bootstrap.js?v=20261219-47cb9c8f" async></script>
+  <script>
+    // Atualizador de versao: o GitHub Pages manda Cache-Control max-age=600
+    // em tudo (a meta no-cache acima e ignorada), entao o celular pode abrir
+    // o index velho por ate 10 min depois de publicar. Este script confere
+    // versao.txt SEM cache; se a versao no ar for outra, recarrega a pagina
+    // com ?v=<versao nova> (URL nova = index novo) antes de subir o app.
+    // A cada publicacao atualizar JUNTOS: VERSAO_ATUAL, o ?v= do bootstrap,
+    // o mainJsPath no flutter_bootstrap.js e o arquivo versao.txt.
+    (function () {
+      var VERSAO_ATUAL = '20261219-47cb9c8f';
+      function subirApp() {
+        var s = document.createElement('script');
+        s.src = 'flutter_bootstrap.js?v=' + VERSAO_ATUAL;
+        s.async = true;
+        document.body.appendChild(s);
+      }
+      var jaTentou = new URLSearchParams(location.search).get('v');
+      var desistiu = false;
+      var timer = setTimeout(function () { desistiu = true; subirApp(); }, 2500);
+      fetch('versao.txt?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.text() : ''; })
+        .then(function (txt) {
+          if (desistiu) return;
+          clearTimeout(timer);
+          var noAr = (txt || '').trim();
+          if (noAr && noAr !== VERSAO_ATUAL && jaTentou !== noAr) {
+            location.replace(location.pathname + '?v=' + encodeURIComponent(noAr));
+          } else {
+            subirApp();
+          }
+        })
+        .catch(function () { if (!desistiu) { clearTimeout(timer); subirApp(); } });
+    })();
+  </script>
 </body>
 </html>
